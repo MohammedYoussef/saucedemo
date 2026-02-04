@@ -66,25 +66,68 @@ export default defineConfig({
 
   // Configure projects for different browsers
   projects: [
+    // ==========================================
+    // SETUP PROJECT - Runs login ONCE
+    // ==========================================
+    {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
+
+    // ==========================================
+    // BROWSER PROJECTS - Depend on setup
+    // ==========================================
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        // Use saved authentication state
+        storageState: 'playwright/.auth/user.json',
+      },
+      // This creates the dependency - setup runs first
+      dependencies: ['setup'],
+      // Only run UI tests (not API tests which don't need auth)
+      testMatch: /.*\/ui\/.*\.spec\.ts/,
     },
 
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: {
+        ...devices['Desktop Firefox'],
+        storageState: 'playwright/.auth/user.json',
+      },
+      dependencies: ['setup'],
+      testMatch: /.*\/ui\/.*\.spec\.ts/,
     },
 
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      use: {
+        ...devices['Desktop Safari'],
+        storageState: 'playwright/.auth/user.json',
+      },
+      dependencies: ['setup'],
+      testMatch: /.*\/ui\/.*\.spec\.ts/,
+    },
+
+    // ==========================================
+    // API TESTS - No authentication needed
+    // ==========================================
+    {
+      name: 'api',
+      testMatch: /.*\/api\/.*\.spec\.ts/,
+      // API tests don't depend on setup (no browser auth needed)
     },
 
     // Mobile viewports for responsive testing (optional)
     // {
     //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
+    //   use: {
+    //     ...devices['Pixel 5'],
+    //     storageState: 'playwright/.auth/user.json',
+    //   },
+    //   dependencies: ['setup'],
+    //   testMatch: /.*\/ui\/.*\.spec\.ts/,
     // },
   ],
 
